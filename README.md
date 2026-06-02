@@ -12,7 +12,7 @@ A Home Assistant custom Lovelace card that displays two numeric entities as a sp
 └──────────────────────────────────────────────┘
 ```
 
-Entity 1 grows from the **left**, Entity 2 grows from the **right**, and a circular **VS** badge floats at the split point. The split animates with a 0.5 s CSS transition whenever the values change.
+Entity left grows from the **left**, entity right grows from the **right**, and a circular **VS** badge floats at the split point. The split animates with a 0.5 s CSS transition whenever the values change.
 
 ---
 
@@ -24,6 +24,8 @@ Entity 1 grows from the **left**, Entity 2 grows from the **right**, and a circu
 - Configurable bar height and colours
 - Uses HA CSS custom properties — blends with any theme automatically
 - Shows entity icons via `<ha-icon>` (toggleable)
+- Click entity names or the bar to open the entity's more-info dialog
+- Visual dashboard editor (GUI configuration)
 - Graceful warning row for unavailable, unknown, or non-numeric states
 - Single vanilla JS file — no build step, no external dependencies
 - HACS-compatible
@@ -56,19 +58,26 @@ Entity 1 grows from the **left**, Entity 2 grows from the **right**, and a circu
 
 ## Configuration
 
+### Card options
+
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `type` | string | **required** | Must be `custom:ha-tug-of-war` |
-| `entity_1` | string | **required** | Entity ID for the left side |
-| `entity_2` | string | **required** | Entity ID for the right side |
-| `name_1` | string | `friendly_name` | Label shown above the left side |
-| `name_2` | string | `friendly_name` | Label shown above the right side |
+| `entity_left` | object | **required** | Left entity configuration (see below) |
+| `entity_right` | object | **required** | Right entity configuration (see below) |
 | `title` | string | — | Optional card title |
 | `height` | number | `20` | Bar height in pixels |
-| `color_1` | string | `var(--primary-color)` | CSS colour for the left fill |
-| `color_2` | string | `var(--error-color)` | CSS colour for the right fill |
+| `show_icons` | boolean | `true` | Show entity icons |
 | `max` | number | — | When set, each entity is expressed as `value / max`. Without `max`, the split is `val1 / (val1 + val2)`. |
-| `show_icons` | boolean | `true` | Show entity icons from `attributes.icon` |
+
+### Entity options (`entity_left` / `entity_right`)
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `id` | string | **required** | Entity ID |
+| `name` | string | `friendly_name` | Label shown above the bar |
+| `color` | string | `var(--primary-color)` / `var(--error-color)` | CSS colour for the fill |
+| `icon` | string | entity icon | MDI icon override (e.g. `mdi:counter`) |
 
 ---
 
@@ -78,24 +87,30 @@ Entity 1 grows from the **left**, Entity 2 grows from the **right**, and a circu
 
 ```yaml
 type: custom:ha-tug-of-war
-entity_1: sensor.solar_production
-entity_2: sensor.grid_consumption
+entity_left:
+  id: sensor.solar_production
+entity_right:
+  id: sensor.grid_consumption
 ```
 
 ### Fully configured
 
 ```yaml
 type: custom:ha-tug-of-war
-entity_1: sensor.team_a_score
-entity_2: sensor.team_b_score
-name_1: "Team A"
-name_2: "Team B"
-title: "Team A vs Team B"
+title: Team A vs Team B
+entity_left:
+  id: sensor.team_a_score
+  name: Team A
+  color: "var(--primary-color)"
+  icon: mdi:shield-star
+entity_right:
+  id: sensor.team_b_score
+  name: Team B
+  color: "var(--error-color)"
+  icon: mdi:fire
 height: 28
-color_1: "var(--primary-color)"
-color_2: "var(--error-color)"
-max: 100
 show_icons: true
+max: 100
 ```
 
 ---
